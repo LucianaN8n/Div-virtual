@@ -24,7 +24,7 @@ export default async function handler(request) {
       ? JSON.parse(raw.toString("utf8"))
       : Object.fromEntries(new URLSearchParams(raw.toString("utf8")));
   } catch { return reply(400, "Invalid payload"); }
-  if (yes(event.test)) return reply(200, "Signed test received; no credits granted");
+  const isTest = yes(event.test);
   if (event.product_id && event.product_id !== PRODUCT) return reply(200, "Other product ignored");
   if (!event.sale_id) return reply(422, "Missing sale ID");
   try {
@@ -33,7 +33,8 @@ export default async function handler(request) {
     if (!response.ok) return reply(503, "Sale verification unavailable");
     const { success, sale } = await response.json();
     if (!success || !sale || sale.id !== event.sale_id) return reply(503, "Sale verification failed");
-    if (sale.product_id !== PRODUCT || yes(sale.test)) return reply(200, "Sale ignored");
+    if (sale.product_id !== PRODUCT) return reply(200, "Sale ignored");
+    if (isTest || yes(sale.test)) return reply(200, "Signed test and API verified; no credits granted");
     // No credits are granted until the atomic database migration is installed.
     const db = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
     const { error } = await db.rpc("processar_gumroad_venda", {
