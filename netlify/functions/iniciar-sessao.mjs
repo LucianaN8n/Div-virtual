@@ -13,7 +13,7 @@ function responder(status, dados) {
 
 export default async function handler(request) {
   if (request.method !== "POST") {
-    return responder(405, { erro: "Método não permitido." });
+    return responder(405, { erro: "Method not allowed." });
   }
 
   const url = process.env.VITE_SUPABASE_URL;
@@ -21,19 +21,19 @@ export default async function handler(request) {
   const chaveSecreta = process.env.SUPABASE_SECRET_KEY;
 
   if (!url || !chavePublica || !chaveSecreta) {
-    return responder(500, { erro: "Configuração incompleta." });
+    return responder(500, { erro: "Configuration incomplete." });
   }
 
   const autorizacao = request.headers.get("authorization") || "";
 
   if (!autorizacao.startsWith("Bearer ")) {
-    return responder(401, { erro: "Faça login para iniciar." });
+    return responder(401, { erro: "Sign in to start." });
   }
 
   const token = autorizacao.slice(7).trim();
 
   if (!token) {
-    return responder(401, { erro: "Login inválido." });
+    return responder(401, { erro: "Invalid login." });
   }
 
   try {
@@ -49,7 +49,7 @@ export default async function handler(request) {
 
     if (erroAuth || !usuario?.user?.email) {
       return responder(401, {
-        erro: "Sessão de login inválida ou expirada."
+        erro: "Invalid or expired login session."
       });
     }
 
@@ -75,7 +75,7 @@ export default async function handler(request) {
 
     if (erroSessaoAtiva) {
       console.error("Erro ao verificar sessão existente:", erroSessaoAtiva.message);
-      return responder(500, { erro: "Não foi possível verificar a sessão em andamento." });
+      return responder(500, { erro: "Could not verify the current session." });
     }
 
     if (sessoesAtivas?.length) {
@@ -105,7 +105,7 @@ export default async function handler(request) {
     if (erroConsulta) {
       console.error("Erro ao consultar assinatura:", erroConsulta.message);
       return responder(500, {
-        erro: "Não foi possível verificar a assinatura."
+        erro: "Could not verify subscription."
       });
     }
 
@@ -113,7 +113,7 @@ export default async function handler(request) {
 
     if (!assinatura) {
       return responder(403, {
-        erro: "Você precisa de uma assinatura ativa com sessões disponíveis."
+        erro: "You need an active subscription with available session credits."
       });
     }
 
@@ -125,7 +125,7 @@ if (
   !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(pacienteId)
 ) {
   return responder(400, {
-    erro: "Selecione um paciente válido para iniciar."
+    erro: "Select a valid patient to start."
   });
 }
 
@@ -141,13 +141,13 @@ const { data: resultado, error: erroConsumo } = await banco.rpc(
     if (erroConsumo) {
       console.error("Erro ao consumir sessão:", erroConsumo.message);
       return responder(500, {
-        erro: "Não foi possível iniciar a sessão."
+        erro: "Could not start the session."
       });
     }
 
     if (!Array.isArray(resultado) || !resultado[0]?.atendimento_id) {
       return responder(403, {
-        erro: "Não há sessões disponíveis para iniciar."
+        erro: "No session credits available."
       });
     }
 
@@ -162,7 +162,7 @@ const { data: resultado, error: erroConsumo } = await banco.rpc(
   } catch (erro) {
     console.error("Falha ao iniciar sessão:", erro);
     return responder(500, {
-      erro: "Erro interno ao iniciar a sessão."
+      erro: "Internal error starting session."
     });
   }
 }
