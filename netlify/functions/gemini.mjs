@@ -169,7 +169,7 @@ REGRAS:
     if (erroRegistro) {
       console.error("Falha ao registrar mensagens:", erroRegistro.message);
       return responder(500, {
-        error: "A resposta foi gerada, mas não foi possível salvar o histórico. Não continue esta sessão antes de verificar o registro."
+        error: "The response was generated but the transcript could not be saved. Do not continue this session until the record has been checked."
       });
     }
 
