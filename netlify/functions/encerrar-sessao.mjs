@@ -13,7 +13,7 @@ function responder(status, dados) {
 
 export default async function handler(request) {
   if (request.method !== "POST") {
-    return responder(405, { erro: "Método não permitido." });
+    return responder(405, { erro: "Method not allowed." });
   }
 
   const url = process.env.VITE_SUPABASE_URL;
@@ -21,13 +21,13 @@ export default async function handler(request) {
   const chaveSecreta = process.env.SUPABASE_SECRET_KEY;
 
   if (!url || !chavePublica || !chaveSecreta) {
-    return responder(500, { erro: "Configuração incompleta." });
+    return responder(500, { erro: "Configuration incomplete." });
   }
 
   const autorizacao = request.headers.get("authorization") || "";
 
   if (!autorizacao.startsWith("Bearer ")) {
-    return responder(401, { erro: "Faça login para encerrar." });
+    return responder(401, { erro: "Sign in to end the session." });
   }
 
   try {
@@ -40,7 +40,7 @@ export default async function handler(request) {
       await auth.auth.getUser(token);
 
     if (erroAuth || !usuario?.user?.id) {
-      return responder(401, { erro: "Login inválido ou expirado." });
+      return responder(401, { erro: "Invalid or expired login." });
     }
 
     const corpo = await request.json().catch(() => ({}));
@@ -50,7 +50,7 @@ export default async function handler(request) {
       typeof atendimentoId !== "string" ||
       !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(atendimentoId)
     ) {
-      return responder(400, { erro: "Atendimento inválido." });
+      return responder(400, { erro: "Invalid session." });
     }
 
     const banco = createClient(url, chaveSecreta, {
@@ -71,12 +71,12 @@ export default async function handler(request) {
 
     if (error) {
       console.error("Erro ao encerrar atendimento:", error.message);
-      return responder(500, { erro: "Não foi possível encerrar." });
+      return responder(500, { erro: "Could not end the session." });
     }
 
     if (!data) {
       return responder(409, {
-        erro: "Atendimento não encontrado ou já encerrado."
+        erro: "Session not found or already ended."
       });
     }
 
@@ -90,6 +90,6 @@ export default async function handler(request) {
 
   } catch (erro) {
     console.error("Falha ao encerrar:", erro);
-    return responder(500, { erro: "Erro interno ao encerrar." });
+    return responder(500, { erro: "Internal error ending session." });
   }
 }
