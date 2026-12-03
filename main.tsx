@@ -1,6 +1,6 @@
 import React,{useState} from 'react';import{createRoot}from'react-dom/client';import './style.css';
 import { supabase } from './supabase';
-const casosDemonstracao=[{id:'ansiedade',name:'Marina',age:32,topic:'Ansiedade e autocobrança',background:'Marina, 32 anos, trabalha com gestão e sente pressão constante para não decepcionar ninguém. Relata insônia e preocupação excessiva. Não revele toda a história de uma vez.'},{id:'luto',name:'Roberto',age:48,topic:'Luto e mudanças',background:'Roberto, 48 anos, perdeu o pai há oito meses, evita falar da perda e se sente culpado por ter se afastado antes do falecimento. Não revele tudo de uma vez.'},{id:'vinculos',name:'Camila',age:27,topic:'Relacionamentos e limites',background:'Camila, 27 anos, relata dificuldade em dizer não, medo de abandono e relacionamentos com muita dependência emocional. Não revele tudo de uma vez.'}];
+const casosDemonstracao=[{id:'ansiedade',name:'Marina',age:32,topic:'Ansiedade e autocobrança',background:'Marina, 32 years old, trabalha com gestão e sente pressão constante para não decepcionar ninguém. Relata insônia e preocupação excessiva. Não revele toda a história de uma vez.'},{id:'luto',name:'Roberto',age:48,topic:'Luto e mudanças',background:'Roberto, 48 years old, perdeu o pai há oito meses, evita falar da perda e se sente culpado por ter se afastado antes do falecimento. Não revele tudo de uma vez.'},{id:'vinculos',name:'Camila',age:27,topic:'Relacionamentos e limites',background:'Camila, 27 years old, relata dificuldade em dizer não, medo de abandono e relacionamentos com muita dependência emocional. Não revele tudo de uma vez.'}];
 
 type PacienteBanco = {
   id: string;
@@ -25,7 +25,7 @@ async function buscarPacientes() {
 
 type Msg={role:'user'|'assistant',content:string};
 const SESSION_MS=30*60*1000;
-const STORAGE_KEY='diva-virtual-sessao-piloto-v2';
+const STORAGE_KEY='virtual-couch-international-session-v2';
 const chaveSessao=(userId:string)=>`${STORAGE_KEY}-${userId}`;
 type SessaoSalva={chosenId:string;startedAt:number;ended:boolean;msgs:Msg[];atendimentoId?:string};
 function lerSessao(userId:string):SessaoSalva|null{
@@ -36,12 +36,12 @@ function lerSessao(userId:string):SessaoSalva|null{
 function formatarTempo(ms:number){const seg=Math.max(0,Math.ceil(ms/1000));return `${String(Math.floor(seg/60)).padStart(2,'0')}:${String(seg%60).padStart(2,'0')}`;}
 function formatarRelatorio(assessment:any,chosen:{name:string;age:number;topic:string},msgs:Msg[],data:Date){
  const linhas:string[]=[
- 'INSTITUTO SABER CONSCIENTE',
+ 'SABER CONSCIENTE WORLDWIDE LLC',
  'DIVÃ VIRTUAL — RELATÓRIO PEDAGÓGICO DE SIMULAÇÃO',
  '================================================',
- `Paciente fictício: ${chosen.name} (${chosen.age} anos)`,
+ `Fictional patient: ${chosen.name} (${chosen.age} years old)`,
  `Caso: ${chosen.topic}`,
- `Data: ${data.toLocaleString('pt-BR')}`,
+ `Data: ${data.toLocaleString('en-US')}`,
  `Nota geral: ${Number(assessment.notaGeral??0).toFixed(1)}/10`,
  '', 'RESUMO DA SESSÃO',String(assessment.resumo||'') ,'',
  'AVALIAÇÃO POR CRITÉRIO','----------------------'];
@@ -50,16 +50,16 @@ function formatarRelatorio(assessment:any,chosen:{name:string;age:number;topic:s
  `Por que recebeu esta nota: ${c.justificativa||'Não informado.'}`,
  `Pontos positivos: ${c.acerto||'Não informado.'}`,
  `O que pode melhorar: ${c.melhoria||'Não informado.'}`);
- if(c.exemplo)linhas.push(`Exemplo de intervenção: ${c.exemplo}`);
+ if(c.exemplo)linhas.push(`Example intervention: ${c.exemplo}`);
  }
  linhas.push('','PRÓXIMOS PASSOS',String(assessment.proximosPassos||'Não informado.'),
  '', 'TRANSCRIÇÃO DA SIMULAÇÃO','-------------------------');
- msgs.forEach((m,i)=>linhas.push(`${i+1}. ${m.role==='user'?'Terapeuta (aluno)':chosen.name}: ${m.content}`));
+ msgs.forEach((m,i)=>linhas.push(`${i+1}. ${m.role==='user'?'Therapist (trainee)':chosen.name}: ${m.content}`));
  linhas.push('','OBSERVAÇÃO: Relatório produzido por IA para treinamento. Não é nota oficial nem avaliação clínica validada.');
  return linhas.join('\r\n');
 }
 
-function App({userId,email}:{userId:string;email:string}){const[chosen,setChosen]=useState(casosDemonstracao[0]);const[msgs,setMsgs]=useState<Msg[]>([]);const[input,setInput]=useState('');const[busy,setBusy]=useState(false);const[iniciando,setIniciando]=useState(false);const[status,setStatus]=useState('Pronto para iniciar');const[session,setSession]=useState(false);const[assessment,setAssessment]=useState<any>(null);const[ended,setEnded]=useState(false);const[assessing,setAssessing]=useState(false);
+function App({userId,email}:{userId:string;email:string}){const[chosen,setChosen]=useState(casosDemonstracao[0]);const[msgs,setMsgs]=useState<Msg[]>([]);const[input,setInput]=useState('');const[busy,setBusy]=useState(false);const[iniciando,setIniciando]=useState(false);const[status,setStatus]=useState('Ready to start');const[session,setSession]=useState(false);const[assessment,setAssessment]=useState<any>(null);const[ended,setEnded]=useState(false);const[assessing,setAssessing]=useState(false);
 const [historicoAberto,setHistoricoAberto]=useState(false);
 const historicoRef=React.useRef<HTMLElement|null>(null);
 React.useEffect(()=>{if(historicoAberto)historicoRef.current?.scrollIntoView({behavior:'smooth',block:'start'});},[historicoAberto]);
@@ -77,23 +77,23 @@ function imprimirHistorico(){
  const janela=window.open('','_blank');
  if(!janela){setHistoricoErro('Permita pop-ups para imprimir.');return;}
  const doc=janela.document;
- doc.title='Divã Virtual - Relatório pedagógico';
+ doc.title='Virtual Couch - Relatório pedagógico';
  const style=doc.createElement('style');
  style.textContent='body{font-family:Arial,sans-serif;max-width:800px;margin:35px auto;color:#182437;line-height:1.55}h1{font-size:23px}.msg{border-bottom:1px solid #ddd;padding:12px 0;white-space:pre-wrap}@media print{body{margin:15mm}}';
  doc.head.appendChild(style);
- const title=doc.createElement('h1');title.textContent='Instituto Saber Consciente — Divã Virtual 2.0';doc.body.appendChild(title);
+ const title=doc.createElement('h1');title.textContent='Saber Consciente Worldwide LLC — Virtual Couch 2.0';doc.body.appendChild(title);
  const subtitle=doc.createElement('h2');subtitle.textContent='Relatório pedagógico de atendimento simulado';doc.body.appendChild(subtitle);
- const info=doc.createElement('p');info.textContent='Paciente fictício: '+(historicoDetalhe.paciente?.nome_ficticio||'Não informado')+' | Data: '+new Date(historicoDetalhe.atendimento.iniciado_em).toLocaleString('pt-BR');doc.body.appendChild(info);
+ const info=doc.createElement('p');info.textContent='Fictional patient: '+(historicoDetalhe.paciente?.nome_ficticio||'Não informado')+' | Data: '+new Date(historicoDetalhe.atendimento.iniciado_em).toLocaleString('en-US');doc.body.appendChild(info);
  for(const m of mensagensComAbertura(historicoDetalhe)){
   const el=doc.createElement('div');el.className='msg';
-  const strong=doc.createElement('strong');strong.textContent=m.papel==='aluno'?'Terapeuta (aluno): ':'Paciente fictício: ';el.appendChild(strong);
+  const strong=doc.createElement('strong');strong.textContent=m.papel==='aluno'?'Therapist (trainee): ':'Fictional patient: ';el.appendChild(strong);
   el.appendChild(doc.createTextNode(m.texto));doc.body.appendChild(el);
  }
  const avaliacaoSalva=historicoDetalhe.avaliacao;
  const analise=avaliacaoSalva?.criterios?.criterios?avaliacaoSalva.criterios:null;
  if(avaliacaoSalva){
-  const heading=doc.createElement('h2');heading.textContent='Avaliação pedagógica';doc.body.appendChild(heading);
-  const nota=doc.createElement('p');nota.textContent='Nota estimada: '+String(avaliacaoSalva.nota)+' / 10';doc.body.appendChild(nota);
+  const heading=doc.createElement('h2');heading.textContent='Educational assessment';doc.body.appendChild(heading);
+  const nota=doc.createElement('p');nota.textContent='Estimated score: '+String(avaliacaoSalva.nota)+' / 10';doc.body.appendChild(nota);
   const resumo=doc.createElement('p');resumo.textContent=analise?.resumo||avaliacaoSalva.feedback||'';doc.body.appendChild(resumo);
   for(const c of analise?.criterios||[]){
    const section=doc.createElement('div');section.className='msg';
@@ -104,9 +104,9 @@ function imprimirHistorico(){
    }
    doc.body.appendChild(section);
   }
-  if(analise?.proximosPassos){const p=doc.createElement('p');p.textContent='Próximos passos: '+analise.proximosPassos;doc.body.appendChild(p);}
+  if(analise?.proximosPassos){const p=doc.createElement('p');p.textContent='Next steps: '+analise.proximosPassos;doc.body.appendChild(p);}
  }else{
-  const p=doc.createElement('p');p.textContent='Avaliação pedagógica não registrada para este atendimento.';doc.body.appendChild(p);
+  const p=doc.createElement('p');p.textContent='Educational assessment não registrada para este atendimento.';doc.body.appendChild(p);
  }
  const aviso=doc.createElement('p');aviso.textContent='Documento educacional com personagens fictícios. Não constitui atendimento clínico real. Notas produzidas por IA não são avaliações clínicas validadas.';doc.body.appendChild(aviso);
  janela.focus();janela.print();
@@ -173,11 +173,11 @@ React.useEffect(()=>{
  }
 },[pacientesProntos,session,startedAt,chosen.id,sessaoEncerrada,encerradoEm,msgs,atendimentoId]);
 React.useEffect(()=>{
- if(tempoEsgotado&&!ended){setEnded(true);setStatus('Os 30 minutos terminaram. Sessão encerrada. Solicite a avaliação.');setMostrarAjuda(false);}
+ if(tempoEsgotado&&!ended){setEnded(true);setStatus('Os 30 minutos terminaram. Session ended. Solicite a avaliação.');setMostrarAjuda(false);}
 },[tempoEsgotado,ended]);
 const cases = pacientesBanco.length ? pacientesBanco.map(p => ({
- id:p.id, name:p.nome_ficticio, age:p.idade, topic:p.area || 'Caso clínico',
- background:`Paciente fictício ${p.nome_ficticio}, ${p.idade} anos. Área temática: ${p.area}. Revele sua história gradualmente.`
+ id:p.id, name:p.nome_ficticio, age:p.idade, topic:p.area || 'Clinical case',
+ background:`Fictional patient ${p.nome_ficticio}, ${p.idade} years old. Área temática: ${p.area}. Revele sua história gradualmente.`
 })) : casosDemonstracao;
 React.useEffect(() => {
   buscarPacientes().then((pacientes) => {
@@ -186,7 +186,7 @@ React.useEffect(() => {
       const salvo=lerSessao(userId);
       const pacienteSalvo=salvo?pacientes.find(p=>p.id===salvo.chosenId):undefined;
       const p=pacienteSalvo||pacientes[0];
-      setChosen({id:p.id,name:p.nome_ficticio,age:p.idade,topic:p.area || 'Caso clínico',background:`Paciente fictício ${p.nome_ficticio}, ${p.idade} anos. Área temática: ${p.area}. Revele sua história gradualmente.`});
+      setChosen({id:p.id,name:p.nome_ficticio,age:p.idade,topic:p.area || 'Clinical case',background:`Fictional patient ${p.nome_ficticio}, ${p.idade} years old. Área temática: ${p.area}. Revele sua história gradualmente.`});
       if(salvo&&pacienteSalvo){
         setStartedAt(salvo.startedAt);
         setEncerradoEm(typeof salvo.encerradoEm==='number'?salvo.encerradoEm:null);
@@ -194,10 +194,10 @@ React.useEffect(() => {
         setMsgs(salvo.msgs);
         setSession(true);
         setEnded(salvo.ended||Date.now()-salvo.startedAt>=SESSION_MS);
-        setStatus(salvo.ended?'Sessão encerrada.':Date.now()-salvo.startedAt>=SESSION_MS?'Tempo esgotado. Sessão encerrada.':'Sessão restaurada.');
+        setStatus(salvo.ended?'Session ended.':Date.now()-salvo.startedAt>=SESSION_MS?'Tempo esgotado. Session ended.':'Sessão restaurada.');
       }else{
         try{localStorage.removeItem(chaveSessao(userId));}catch{}
-        setStatus('Pronto para iniciar');
+        setStatus('Ready to start');
       }
       setPacientesProntos(true);
     }else{
@@ -319,7 +319,7 @@ async function start() {
     if (resultado.retomada === true) {
       const casoExistente = cases.find(c => c.id === resultado.paciente_id);
       if (!casoExistente) {
-        setStatus('Existe uma sessão em andamento com outro paciente. Atualize a página e consulte Meus atendimentos.');
+        setStatus('Existe uma sessão em andamento com outro paciente. Atualize a página e consulte My sessions.');
         return;
       }
       const historicoResposta = await fetch('/.netlify/functions/meus-atendimentos?atendimento_id=' + encodeURIComponent(resultado.atendimento_id), {
@@ -344,7 +344,7 @@ async function start() {
       setAjuda('');
       setMostrarAjuda(false);
       setSession(true);
-      setStatus('Sessão em andamento recuperada, sem consumir outro crédito.');
+      setStatus('Session in progress recuperada, sem consumir outro crédito.');
       return;
     }
     setAtendimentoId(resultado.atendimento_id);
@@ -367,7 +367,7 @@ async function start() {
   }
 }
 function guidedReply(text:string,count:number){
- const t=text.toLocaleLowerCase('pt-BR');const h=historiaPaciente(chosen.name,chosen.topic);
+ const t=text.toLocaleLowerCase('en-US');const h=historiaPaciente(chosen.name,chosen.topic);
  if(/suic|me matar|automutil|tirar minha vida|risco imediato/.test(t))return 'É difícil falar disso. [Orientação pedagógica: interrompa a simulação para avaliar risco, priorizar segurança e procurar supervisão e serviços humanos apropriados. Este simulador não atende emergências.]';
  if(/obrigad|encerrar|terminar|próxima sessão|até a próxima|nos vemos/.test(t))return count>3?`Obrigado por me escutar. ${h.abertura}`:'Obrigado por me ouvir. Acho que ainda tenho bastante coisa para conversar.';
  const respostas:{padrao:RegExp;opcoes:string[]}[]=[
@@ -392,7 +392,7 @@ async function send(){
   if(!atendimentoId){setStatus('Sessão antiga sem identificação. Não é possível enviar mensagens.');return;}
   const mensagem=input.trim();
   const next:Msg[]=[...msgs,{role:'user',content:mensagem}];
-  setMsgs(next);setInput('');setBusy(true);setStatus('Paciente elaborando resposta...');
+  setMsgs(next);setInput('');setBusy(true);setStatus('Patient is preparing a response...');
   try{
     const {data:{session:authSession}}=await supabase.auth.getSession();
     if(!authSession)throw new Error('Faça login novamente.');
@@ -410,7 +410,7 @@ async function send(){
       throw new Error(response.status===429?'Limite de uso do Gemini atingido. Tente novamente mais tarde.':data.error||`Erro HTTP ${response.status}`);
     }
     const reply=data.resposta.trim();
-    if(Date.now()-Number(startedAt)>=SESSION_MS){setEnded(true);setStatus('Tempo esgotado. Sessão encerrada.');return;}
+    if(Date.now()-Number(startedAt)>=SESSION_MS){setEnded(true);setStatus('Tempo esgotado. Session ended.');return;}
      setMsgs(v=>[...v,{role:'assistant',content:reply}]);
     setStatus('Resposta da paciente recebida.');setAjuda('');setMostrarAjuda(false);
   }catch(error){
@@ -462,7 +462,7 @@ async function evaluate(){
   });
   const data=await response.json().catch(()=>({}));
   if(!response.ok||!data.avaliacao||!Array.isArray(data.avaliacao.criterios))throw new Error(data.error||`Erro HTTP ${response.status}`);
-  setAssessment(data.avaliacao);setStatus('Avaliação pedagógica disponível.');
+  setAssessment(data.avaliacao);setStatus('Educational assessment disponível.');
  }catch(error){setStatus(`Não foi possível gerar a avaliação: ${error instanceof Error?error.message:'Falha de conexão'}. Tente novamente.`)}
  finally{setAssessing(false)}
 }
@@ -483,7 +483,7 @@ async function encerrarSessao(){
   const fim=new Date(dados.finalizado_em).getTime();
   setEncerradoEm(Number.isFinite(fim)?fim:Date.now());
   setAgora(Date.now());setEnded(true);setAjuda('');setMostrarAjuda(false);
-  setStatus(msgs.some(m=>m.role==='user')?'Sessão encerrada. Clique em “Analisar atendimento” para receber o relatório.':'Sessão encerrada sem intervenções. Não há conteúdo do aluno para avaliar.');
+  setStatus(msgs.some(m=>m.role==='user')?'Session ended. Clique em “Analyze session” para receber o relatório.':'Session ended sem intervenções. Não há conteúdo do aluno para avaliar.');
  }catch(error){setStatus('Falha ao encerrar: '+(error instanceof Error?error.message:'Tente novamente.'));}
  finally{setEncerrando(false);}
 }
@@ -495,7 +495,7 @@ function download(){
  a.download=`diva-virtual-avaliacao-${chosen.name.toLowerCase().replace(/[^a-z0-9]/g,'-')}.txt`;
  document.body.appendChild(a);a.click();a.remove();window.setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
-return <main><header><div className="logo">✦</div><div><div className="eyebrow">INSTITUTO SABER CONSCIENTE</div><h1>Divã Virtual <span>2.0</span></h1><p>Laboratório de Prática Clínica Simulada</p></div></header><div className="warning">Versão piloto de treinamento. Não utilize dados de pacientes reais. A avaliação exibida é apenas demonstrativa e não vale como nota acadêmica.</div><section className="layout"><aside className="panel"><h2>Seu treinamento</h2><p className="muted" style={{overflowWrap:"anywhere"}}>Conta: {email}</p><button type="button" onClick={()=>supabase.auth.signOut()} style={{marginBottom:12}}>Sair da conta</button><label>Caso clínico</label><select value={chosen.id} disabled={session&&!sessaoEncerrada} onChange={e=>{setChosen(cases.find(c=>c.id===e.target.value) || cases[0]);if(sessaoEncerrada)setStatus("Novo caso selecionado. Clique em Iniciar nova sessão para começar.");}}>{cases.map(c=><option key={c.id} value={c.id}>{c.topic} — {c.name}</option>)}</select><p className="muted">Paciente fictício: {chosen.name}, {chosen.age} anos</p><p className="status">{status}</p>{session&&<div style={{margin:'12px 0',padding:14,border:'1px solid #cfa958',borderRadius:10,background:'#142b49'}}><div style={{fontWeight:700,color:'#e6bd67'}}>Tempo da sessão</div><div role="timer" aria-live="off" style={{fontSize:30,fontWeight:700,letterSpacing:2,color:restante<=5*60*1000?'#ffbf88':'#f1f5fb'}}>{formatarTempo(restante)}</div><small style={{color:'#cbd5e1'}}>{sessaoEncerrada?'Sessão encerrada':restante<=5*60*1000?'Atenção: faltam menos de 5 minutos.':'30 minutos corridos, sem pausa.'}</small></div>}<button className="gold" onClick={start} disabled={iniciando||(session&&!sessaoEncerrada)}>{iniciando?'Iniciando...':session&&!sessaoEncerrada?'Sessão em andamento':session?'Iniciar nova sessão':'Iniciar sessão'}</button><button type="button" style={{marginTop:12}} onClick={()=>{setHistoricoAberto(!historicoAberto);if(!historicoAberto)void abrirHistorico();}}>Meus atendimentos</button><div className="separator"/><h3>Privacidade</h3><p className="muted">As mensagens da simulação e os pedidos de ajuda são processados por IA. Não utilize dados de pessoas reais. O acesso exige conta cadastrada. O início da sessão exige validação de assinatura e créditos no servidor. O limite de 30 minutos também é verificado pelo servidor ao enviar mensagens. As avaliações da IA são pedagógicas e não constituem notas acadêmicas oficiais. O histórico fica disponível para consulta na conta cadastrada.</p></aside><section className="panel chat"><div className="chathead"><div><h2>Consultório simulado</h2><p className="muted">{chosen.name} · {chosen.topic}</p></div></div><div className="messages">{!session?<div className="empty">Escolha um caso e clique em “Iniciar sessão” para começar a prática.</div>:msgs.map((m,i)=><div className={'bubble '+(m.role==='user'?'mine':'patient')} key={i}><small>{m.role==='user'?'Terapeuta (aluno)':chosen.name}</small>{m.content}</div>)}{busy&&<p className="muted">Paciente elaborando resposta...</p>}</div><div className="composer"><textarea placeholder="Escreva sua intervenção clínica..." value={input} disabled={!session||sessaoEncerrada||busy} onChange={e=>setInput(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}}}/><button className="gold" onClick={send} disabled={!session||sessaoEncerrada||busy||!input.trim()}>Enviar</button></div>{session&&!sessaoEncerrada&&<div style={{marginTop:12,marginBottom:12}}><button type="button" onClick={pedirAjuda} disabled={busy||carregandoAjuda} style={{border:'1px solid #cfa958',borderRadius:9,padding:'11px 16px',color:'#f1d18b',background:'#162d4b',cursor:'pointer'}}>💡 {carregandoAjuda?'Preparando orientação...':mostrarAjuda?'Fechar ajuda':'Preciso de ajuda'}</button>{mostrarAjuda&&<div style={{marginTop:12,padding:18,border:'1px solid #a98b51',borderRadius:12,background:'#142b49',color:'#f1f5fb',whiteSpace:'pre-wrap',lineHeight:1.65}}><strong style={{color:'#e6bd67'}}>Orientação ao aluno — não enviada à paciente</strong><div style={{marginTop:10}}>{carregandoAjuda?'Analisando o momento da conversa...':ajuda}</div></div>}</div>}<div className="footer"><div style={{display:"flex",gap:10,flexWrap:"wrap"}}><button onClick={encerrarSessao} disabled={!session||sessaoEncerrada||busy||assessing||encerrando} style={{border:"1px solid #cfa958",color:"#e6bd67"}}>Encerrar sessão</button><button onClick={evaluate} disabled={!session||busy||assessing||msgs.filter(m=>m.role==='user').length===0}>{assessing?"Analisando...":"Analisar atendimento"}</button></div>{session&&msgs.filter(m=>m.role==='user').length===0&&<small className="muted">Para gerar uma avaliação, é necessário ter enviado pelo menos uma intervenção durante a sessão.</small>}<span className="muted">Pressione Enter para enviar</span></div></section></section>{historicoAberto&&<section ref={historicoRef} className="panel result"><h2>Meus atendimentos</h2><p className="muted">Consulta gratuita de sessões já registradas.</p><button onClick={()=>void abrirHistorico()} disabled={historicoCarregando}>Atualizar</button>{historicoCarregando&&<p>Carregando...</p>}{historicoErro&&<p role="alert">{historicoErro}</p>}{!historicoDetalhe&&historicoItens.map((a:any)=><div key={a.id} style={{padding:12,borderBottom:'1px solid #35506b'}}><strong>{a.paciente?.nome_ficticio||'Paciente fictício'}</strong><p className="muted">{new Date(a.iniciado_em).toLocaleString('pt-BR')}</p><button disabled={historicoCarregando} onClick={()=>void abrirHistorico(a.id)}>Ver conversa</button></div>)}{!historicoDetalhe&&!historicoItens.length&&!historicoCarregando&&<p>Nenhum atendimento registrado.</p>}{historicoDetalhe&&<div><button onClick={()=>setHistoricoDetalhe(null)}>Voltar à lista</button><h3>{historicoDetalhe.paciente?.nome_ficticio||'Paciente fictício'}</h3><button type="button" onClick={imprimirHistorico} disabled={!mensagensComAbertura(historicoDetalhe).length}>Imprimir / Salvar transcrição em PDF</button><p className="muted">Na impressão, escolha “Salvar como PDF”. O relatório inclui a avaliação quando ela estiver registrada.</p>{historicoDetalhe.avaliacao&&<div style={{marginTop:16,padding:16,border:'1px solid #35506b',borderRadius:10}}><h3>Avaliação pedagógica</h3><p><strong>Nota estimada: {historicoDetalhe.avaliacao.nota}/10</strong></p><p style={{whiteSpace:'pre-wrap'}}>{historicoDetalhe.avaliacao.criterios?.resumo||historicoDetalhe.avaliacao.feedback}</p>{(historicoDetalhe.avaliacao.criterios?.criterios||[]).map((c:any,i:number)=><div key={i} style={{marginTop:12}}><strong>{c.nome} — {c.nota}/10</strong><p>{c.justificativa}</p><p><strong>Acerto:</strong> {c.acerto}</p><p><strong>Melhoria:</strong> {c.melhoria}</p>{c.exemplo&&<p><strong>Exemplo:</strong> {c.exemplo}</p>}</div>)}{historicoDetalhe.avaliacao.criterios?.proximosPassos&&<p><strong>Próximos passos:</strong> {historicoDetalhe.avaliacao.criterios.proximosPassos}</p>}</div>}{!historicoDetalhe.avaliacao&&<div><p className="muted">Não há avaliação registrada para este atendimento.</p><button type="button" disabled={avaliandoHistorico||historicoCarregando||!(historicoDetalhe.mensagens||[]).some((m:any)=>m.papel==='aluno')} onClick={()=>void avaliarPeloHistorico()}>{avaliandoHistorico?'Gerando avaliação...':'Gerar avaliação deste atendimento'}</button></div>}{mensagensComAbertura(historicoDetalhe).map((m:any)=><p key={m.id} style={{whiteSpace:'pre-wrap',padding:12,borderBottom:'1px solid #35506b'}}><strong>{m.papel==='aluno'?'Aluno':'Paciente'}: </strong>{m.texto}</p>)}{!mensagensComAbertura(historicoDetalhe).length&&<p>Sem mensagens salvas.</p>}</div>}</section>}{assessment&&<section className="panel result"><h2>Análise pedagógica do atendimento</h2><p className="warning">Avaliação formativa produzida por IA. As notas são estimativas justificadas, não uma avaliação clínica validada nem nota oficial.</p><div className="score">{Number(assessment.notaGeral||0).toFixed(1)} <small>/ 10</small></div><p style={{whiteSpace:'pre-wrap'}}>{assessment.resumo}</p><div className="metrics">{assessment.criterios.map((c:any,i:number)=><div key={i}><span>{c.nome}</span><strong>{Number(c.nota||0).toFixed(1)}</strong></div>)}</div>{assessment.criterios.map((c:any,i:number)=><div key={i} style={{marginTop:18,padding:16,background:'#142b49',borderRadius:10,border:'1px solid #35506b'}}><h3 style={{color:'#e6bd67'}}>{c.nome} — {Number(c.nota||0).toFixed(1)}/10</h3><p><strong>Por que recebeu essa nota:</strong> {c.justificativa}</p><p><strong>O que fez bem:</strong> {c.acerto}</p><p><strong>O que poderia melhorar:</strong> {c.melhoria}</p>{c.exemplo&&<p><strong>Exemplo de intervenção:</strong> “{c.exemplo}”</p>}</div>)}<h3 style={{marginTop:20}}>Próximos passos</h3><p style={{whiteSpace:'pre-wrap'}}>{assessment.proximosPassos}</p><button onClick={download}>Baixar relatório e transcrição (TXT)</button></section>}<footer>Instituto Saber Consciente · Protótipo educacional com pacientes fictícios · Não é atendimento clínico real</footer></main>}
+return <main><header><div className="logo">✦</div><div><div className="eyebrow">SABER CONSCIENTE WORLDWIDE LLC</div><h1>Virtual Couch <span>2.0</span></h1><p>Simulated Clinical Practice Lab</p></div></header><div className="warning">Training pilot. Do not enter real patient data. Assessments are illustrative and do not count as academic grades.</div><section className="layout"><aside className="panel"><h2>Your training</h2><p className="muted" style={{overflowWrap:"anywhere"}}>Account: {email}</p><button type="button" onClick={()=>supabase.auth.signOut()} style={{marginBottom:12}}>Sign out</button><label>Clinical case</label><select value={chosen.id} disabled={session&&!sessaoEncerrada} onChange={e=>{setChosen(cases.find(c=>c.id===e.target.value) || cases[0]);if(sessaoEncerrada)setStatus("Novo caso selecionado. Clique em Start new session para começar.");}}>{cases.map(c=><option key={c.id} value={c.id}>{c.topic} — {c.name}</option>)}</select><p className="muted">Fictional patient: {chosen.name}, {chosen.age} years old</p><p className="status">{status}</p>{session&&<div style={{margin:'12px 0',padding:14,border:'1px solid #cfa958',borderRadius:10,background:'#142b49'}}><div style={{fontWeight:700,color:'#e6bd67'}}>Session time</div><div role="timer" aria-live="off" style={{fontSize:30,fontWeight:700,letterSpacing:2,color:restante<=5*60*1000?'#ffbf88':'#f1f5fb'}}>{formatarTempo(restante)}</div><small style={{color:'#cbd5e1'}}>{sessaoEncerrada?'Session ended':restante<=5*60*1000?'Warning: less than 5 minutes remaining.':'30 continuous minutes, no pauses.'}</small></div>}<button className="gold" onClick={start} disabled={iniciando||(session&&!sessaoEncerrada)}>{iniciando?'Starting...':session&&!sessaoEncerrada?'Session in progress':session?'Start new session':'Start session'}</button><button type="button" style={{marginTop:12}} onClick={()=>{setHistoricoAberto(!historicoAberto);if(!historicoAberto)void abrirHistorico();}}>My sessions</button><div className="separator"/><h3>Privacy</h3><p className="muted">Simulation messages and guidance requests are processed by AI. Do not enter real personal data. Access requires an account. Subscription and credits are validated by the server before a session starts. The server also checks the 30-minute limit when messages are sent. AI assessments are educational, not official academic grades. Session history is available in your account.</p></aside><section className="panel chat"><div className="chathead"><div><h2>Simulated consulting room</h2><p className="muted">{chosen.name} · {chosen.topic}</p></div></div><div className="messages">{!session?<div className="empty">Choose a case and click “Start session” to begin practicing.</div>:msgs.map((m,i)=><div className={'bubble '+(m.role==='user'?'mine':'patient')} key={i}><small>{m.role==='user'?'Therapist (trainee)':chosen.name}</small>{m.content}</div>)}{busy&&<p className="muted">Patient is preparing a response...</p>}</div><div className="composer"><textarea placeholder="Enter your clinical intervention..." value={input} disabled={!session||sessaoEncerrada||busy} onChange={e=>setInput(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}}}/><button className="gold" onClick={send} disabled={!session||sessaoEncerrada||busy||!input.trim()}>Send</button></div>{session&&!sessaoEncerrada&&<div style={{marginTop:12,marginBottom:12}}><button type="button" onClick={pedirAjuda} disabled={busy||carregandoAjuda} style={{border:'1px solid #cfa958',borderRadius:9,padding:'11px 16px',color:'#f1d18b',background:'#162d4b',cursor:'pointer'}}>💡 {carregandoAjuda?'Preparing guidance...':mostrarAjuda?'Close guidance':'I need guidance'}</button>{mostrarAjuda&&<div style={{marginTop:12,padding:18,border:'1px solid #a98b51',borderRadius:12,background:'#142b49',color:'#f1f5fb',whiteSpace:'pre-wrap',lineHeight:1.65}}><strong style={{color:'#e6bd67'}}>Trainee guidance — not sent to the patient</strong><div style={{marginTop:10}}>{carregandoAjuda?'Analyzing the conversation...':ajuda}</div></div>}</div>}<div className="footer"><div style={{display:"flex",gap:10,flexWrap:"wrap"}}><button onClick={encerrarSessao} disabled={!session||sessaoEncerrada||busy||assessing||encerrando} style={{border:"1px solid #cfa958",color:"#e6bd67"}}>End session</button><button onClick={evaluate} disabled={!session||busy||assessing||msgs.filter(m=>m.role==='user').length===0}>{assessing?"Analyzing...":"Analyze session"}</button></div>{session&&msgs.filter(m=>m.role==='user').length===0&&<small className="muted">Send at least one intervention during the session to generate an assessment.</small>}<span className="muted">Press Enter to send</span></div></section></section>{historicoAberto&&<section ref={historicoRef} className="panel result"><h2>My sessions</h2><p className="muted">Review previously recorded sessions at no extra cost.</p><button onClick={()=>void abrirHistorico()} disabled={historicoCarregando}>Refresh</button>{historicoCarregando&&<p>Loading...</p>}{historicoErro&&<p role="alert">{historicoErro}</p>}{!historicoDetalhe&&historicoItens.map((a:any)=><div key={a.id} style={{padding:12,borderBottom:'1px solid #35506b'}}><strong>{a.paciente?.nome_ficticio||'Fictional patient'}</strong><p className="muted">{new Date(a.iniciado_em).toLocaleString('en-US')}</p><button disabled={historicoCarregando} onClick={()=>void abrirHistorico(a.id)}>View conversation</button></div>)}{!historicoDetalhe&&!historicoItens.length&&!historicoCarregando&&<p>No recorded sessions.</p>}{historicoDetalhe&&<div><button onClick={()=>setHistoricoDetalhe(null)}>Back to list</button><h3>{historicoDetalhe.paciente?.nome_ficticio||'Fictional patient'}</h3><button type="button" onClick={imprimirHistorico} disabled={!mensagensComAbertura(historicoDetalhe).length}>Print / Save transcript as PDF</button><p className="muted">Choose “Save as PDF” in the print dialog. The report includes the assessment if recorded.</p>{historicoDetalhe.avaliacao&&<div style={{marginTop:16,padding:16,border:'1px solid #35506b',borderRadius:10}}><h3>Educational assessment</h3><p><strong>Estimated score: {historicoDetalhe.avaliacao.nota}/10</strong></p><p style={{whiteSpace:'pre-wrap'}}>{historicoDetalhe.avaliacao.criterios?.resumo||historicoDetalhe.avaliacao.feedback}</p>{(historicoDetalhe.avaliacao.criterios?.criterios||[]).map((c:any,i:number)=><div key={i} style={{marginTop:12}}><strong>{c.nome} — {c.nota}/10</strong><p>{c.justificativa}</p><p><strong>Strength:</strong> {c.acerto}</p><p><strong>Area for improvement:</strong> {c.melhoria}</p>{c.exemplo&&<p><strong>Example:</strong> {c.exemplo}</p>}</div>)}{historicoDetalhe.avaliacao.criterios?.proximosPassos&&<p><strong>Next steps:</strong> {historicoDetalhe.avaliacao.criterios.proximosPassos}</p>}</div>}{!historicoDetalhe.avaliacao&&<div><p className="muted">No assessment has been recorded for this session.</p><button type="button" disabled={avaliandoHistorico||historicoCarregando||!(historicoDetalhe.mensagens||[]).some((m:any)=>m.papel==='aluno')} onClick={()=>void avaliarPeloHistorico()}>{avaliandoHistorico?'Generating assessment...':'Generate session assessment'}</button></div>}{mensagensComAbertura(historicoDetalhe).map((m:any)=><p key={m.id} style={{whiteSpace:'pre-wrap',padding:12,borderBottom:'1px solid #35506b'}}><strong>{m.papel==='aluno'?'Trainee':'Patient'}: </strong>{m.texto}</p>)}{!mensagensComAbertura(historicoDetalhe).length&&<p>No saved messages.</p>}</div>}</section>}{assessment&&<section className="panel result"><h2>Educational session analysis</h2><p className="warning">AI-generated formative assessment. Scores are reasoned estimates, not validated clinical assessments or official grades.</p><div className="score">{Number(assessment.notaGeral||0).toFixed(1)} <small>/ 10</small></div><p style={{whiteSpace:'pre-wrap'}}>{assessment.resumo}</p><div className="metrics">{assessment.criterios.map((c:any,i:number)=><div key={i}><span>{c.nome}</span><strong>{Number(c.nota||0).toFixed(1)}</strong></div>)}</div>{assessment.criterios.map((c:any,i:number)=><div key={i} style={{marginTop:18,padding:16,background:'#142b49',borderRadius:10,border:'1px solid #35506b'}}><h3 style={{color:'#e6bd67'}}>{c.nome} — {Number(c.nota||0).toFixed(1)}/10</h3><p><strong>Reason for this score:</strong> {c.justificativa}</p><p><strong>What you did well:</strong> {c.acerto}</p><p><strong>What you could improve:</strong> {c.melhoria}</p>{c.exemplo&&<p><strong>Example intervention:</strong> “{c.exemplo}”</p>}</div>)}<h3 style={{marginTop:20}}>Next steps</h3><p style={{whiteSpace:'pre-wrap'}}>{assessment.proximosPassos}</p><button onClick={download}>Download report and transcript (TXT)</button></section>}<footer>Saber Consciente Worldwide LLC · Educational simulation with fictional patients · Not actual clinical care</footer></main>}
 function Acesso(){
  const [usuario,setUsuario]=useState<{id:string;email:string}|null>(null);
  const [verificando,setVerificando]=useState(true);
@@ -547,41 +547,41 @@ function Acesso(){
    setAviso(msg.includes('Invalid login credentials')?'E-mail ou senha incorretos.':msg.includes('Email not confirmed')?'Confirme o e-mail antes de entrar.':msg);
   }finally{setAguardando(false);}
  }
- if(verificando)return <main><header><div className="logo">✦</div><div><div className="eyebrow">INSTITUTO SABER CONSCIENTE</div><h1>Divã Virtual</h1></div></header><section className="panel" style={{maxWidth:500,margin:'32px auto'}}>Verificando acesso...</section></main>;
+ if(verificando)return <main><header><div className="logo">✦</div><div><div className="eyebrow">SABER CONSCIENTE WORLDWIDE LLC</div><h1>Virtual Couch</h1></div></header><section className="panel" style={{maxWidth:500,margin:'32px auto'}}>Checking access...</section></main>;
  if(usuario)return <App key={usuario.id} userId={usuario.id} email={usuario.email}/>;
- return <main><header><div className="logo">✦</div><div><div className="eyebrow">INSTITUTO SABER CONSCIENTE</div><h1>Divã Virtual <span>2.0</span></h1><p>Laboratório de Prática Clínica Simulada</p></div></header>
+ return <main><header><div className="logo">✦</div><div><div className="eyebrow">SABER CONSCIENTE WORLDWIDE LLC</div><h1>Virtual Couch <span>2.0</span></h1><p>Simulated Clinical Practice Lab</p></div></header>
  <section className="panel" style={{maxWidth:480,margin:'42px auto',padding:28}}>
- <h2>{modo==='entrar'?'Acessar minha conta':modo==='cadastrar'?'Criar minha conta':modo==='nova-senha'?'Definir nova senha':'Recuperar senha'}</h2>
- <p className="muted">Use seu e-mail para acessar o ambiente de treinamento.</p>
+ <h2>{modo==='entrar'?'Sign in to my account':modo==='cadastrar'?'Create my account':modo==='nova-senha'?'Set new password':'Reset password'}</h2>
+ <p className="muted">Use your email to access the training platform.</p>
  <form onSubmit={enviar} style={{display:'grid',gap:14,marginTop:22}}>
  {modo!=='nova-senha'&&<><label htmlFor="email-acesso">E-mail</label><input id="email-acesso" type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)} style={{width:'100%',boxSizing:'border-box',padding:12,borderRadius:8}}/></>}
- {modo!=='recuperar'&&<><label htmlFor="senha-acesso">Senha (mínimo de 8 caracteres)</label><input id="senha-acesso" type="password" autoComplete={modo==='cadastrar'||modo==='nova-senha'?'new-password':'current-password'} minLength={modo==='cadastrar'||modo==='nova-senha'?8:1} required value={senha} onChange={e=>setSenha(e.target.value)} style={{width:'100%',boxSizing:'border-box',padding:12,borderRadius:8}}/></>}
- <button className="gold" type="submit" disabled={aguardando}>{aguardando?'Aguarde...':modo==='entrar'?'Entrar':modo==='cadastrar'?'Cadastrar':modo==='nova-senha'?'Salvar nova senha':'Enviar instruções'}</button>
+ {modo!=='recuperar'&&<><label htmlFor="senha-acesso">Password (at least 8 characters)</label><input id="senha-acesso" type="password" autoComplete={modo==='cadastrar'||modo==='nova-senha'?'new-password':'current-password'} minLength={modo==='cadastrar'||modo==='nova-senha'?8:1} required value={senha} onChange={e=>setSenha(e.target.value)} style={{width:'100%',boxSizing:'border-box',padding:12,borderRadius:8}}/></>}
+ <button className="gold" type="submit" disabled={aguardando}>{aguardando?'Please wait...':modo==='entrar'?'Sign in':modo==='cadastrar'?'Register':modo==='nova-senha'?'Save new password':'Send instructions'}</button>
  </form>
  {aviso&&<p role="status" style={{marginTop:16,whiteSpace:'pre-wrap'}}>{aviso}</p>}
  <div style={{display:'flex',flexWrap:'wrap',gap:12,marginTop:20}}>
- {modo!=='entrar'&&modo!=='nova-senha'&&<button type="button" onClick={()=>{setModo('entrar');setAviso('')}}>Já tenho conta</button>}
- {modo!=='cadastrar'&&modo!=='nova-senha'&&<button type="button" onClick={()=>{setModo('cadastrar');setAviso('')}}>Criar conta</button>}
- {modo!=='recuperar'&&modo!=='nova-senha'&&<button type="button" onClick={()=>{setModo('recuperar');setAviso('')}}>Esqueci minha senha</button>}
- </div><p className="muted" style={{marginTop:22}}>Para iniciar atendimentos, é necessário ter uma assinatura ativa e sessões disponíveis. O acesso às sessões é validado pelo servidor.</p>
+ {modo!=='entrar'&&modo!=='nova-senha'&&<button type="button" onClick={()=>{setModo('entrar');setAviso('')}}>I already have an account</button>}
+ {modo!=='cadastrar'&&modo!=='nova-senha'&&<button type="button" onClick={()=>{setModo('cadastrar');setAviso('')}}>Create account</button>}
+ {modo!=='recuperar'&&modo!=='nova-senha'&&<button type="button" onClick={()=>{setModo('recuperar');setAviso('')}}>Forgot password</button>}
+ </div><p className="muted" style={{marginTop:22}}>An active subscription and available session credits are required. Session access is validated by the server.</p>
  </section>
  {modo!=='nova-senha'&&<section className="panel" style={{maxWidth:820,margin:'22px auto',padding:28}}>
- <h2 style={{textAlign:'center'}}>Escolha seu plano de treinamento</h2>
- <p className="muted" style={{textAlign:'center'}}>Sessões de 30 minutos com pacientes fictícios e avaliação pedagógica por IA. Sessões não utilizadas acumulam nas renovações enquanto a assinatura permanecer válida.</p>
+ <h2 style={{textAlign:'center'}}>Choose your training plan</h2>
+ <p className="muted" style={{textAlign:'center'}}>30-minute sessions with fictional patients and AI educational feedback. Unused sessions roll over on renewal while the subscription remains active.</p>
  <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(240px,1fr))',gap:18,marginTop:22}}>
  <div style={{padding:22,border:'1px solid #35506b',borderRadius:12}}>
- <h3>Essencial</h3><p style={{fontSize:25,fontWeight:700,color:'#e6bd67'}}>R$ 29,90 <small style={{fontSize:14}}> / mês</small></p>
- <p>3 sessões por mês</p>
- <a className="gold" href="https://pay.hotmart.com/W108003231F?off=dd0n33hc" target="_blank" rel="noopener noreferrer" style={{display:'inline-block',padding:'12px 18px',borderRadius:8,textDecoration:'none',marginTop:12}}>Assinar Essencial</a>
+ <h3>Essential</h3><p style={{fontSize:25,fontWeight:700,color:'#e6bd67'}}>$9.90 <small style={{fontSize:14}}> / month</small></p>
+ <p>3 sessions per month</p>
+ <a className="gold" href="https://therapyluciana.gumroad.com/l/uucqq" target="_blank" rel="noopener noreferrer" style={{display:'inline-block',padding:'12px 18px',borderRadius:8,textDecoration:'none',marginTop:12}}>Subscribe to Essential</a>
  </div>
  <div style={{padding:22,border:'1px solid #e6bd67',borderRadius:12}}>
- <h3>Profissional</h3><p style={{fontSize:25,fontWeight:700,color:'#e6bd67'}}>R$ 49,90 <small style={{fontSize:14}}> / mês</small></p>
- <p>10 sessões por mês</p>
- <a className="gold" href="https://pay.hotmart.com/W108003231F?off=i9vhdkip" target="_blank" rel="noopener noreferrer" style={{display:'inline-block',padding:'12px 18px',borderRadius:8,textDecoration:'none',marginTop:12}}>Assinar Profissional</a>
+ <h3>Professional</h3><p style={{fontSize:25,fontWeight:700,color:'#e6bd67'}}>$19.90 <small style={{fontSize:14}}> / month</small></p>
+ <p>10 sessions per month</p>
+ <a className="gold" href="https://therapyluciana.gumroad.com/l/uucqq" target="_blank" rel="noopener noreferrer" style={{display:'inline-block',padding:'12px 18px',borderRadius:8,textDecoration:'none',marginTop:12}}>Subscribe to Professional</a>
  </div>
  </div>
- <p className="muted" style={{marginTop:18}}>Após a aprovação do pagamento, entre com o mesmo e-mail usado na compra. A liberação depende da confirmação da Hotmart. Não utilize dados de pacientes reais.</p>
+ <p className="muted" style={{marginTop:18}}>After payment approval, sign in using the email used at checkout. Access depends on Gumroad payment confirmation. Do not enter real patient data.</p>
  </section>}
- <footer>Instituto Saber Consciente · Ambiente de simulação educacional</footer></main>;
+ <footer>Saber Consciente Worldwide LLC · Educational simulation platform</footer></main>;
 }
 createRoot(document.getElementById('root')!).render(<Acesso/>);
