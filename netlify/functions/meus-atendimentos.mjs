@@ -6,18 +6,18 @@ const json = (status, body) => new Response(JSON.stringify(body), {
 });
 
 export default async function handler(request) {
-  if (request.method !== "GET") return json(405, { error: "Método não permitido." });
+  if (request.method !== "GET") return json(405, { error: "Method not allowed." });
 
   const authorization = request.headers.get("authorization") || "";
   if (!authorization.startsWith("Bearer ")) {
-    return json(401, { error: "Faça login para consultar seus atendimentos." });
+    return json(401, { error: "Sign in to view your sessions." });
   }
 
   const url = process.env.VITE_SUPABASE_URL;
   const publicKey = process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
   const secretKey = process.env.SUPABASE_SECRET_KEY;
   if (!url || !publicKey || !secretKey) {
-    return json(500, { error: "Configuração do servidor incompleta." });
+    return json(500, { error: "Server configuration incomplete." });
   }
 
   try {
@@ -27,7 +27,7 @@ export default async function handler(request) {
     const { data: userData, error: authError } =
       await auth.auth.getUser(authorization.slice(7).trim());
     if (authError || !userData?.user?.id) {
-      return json(401, { error: "Login inválido ou expirado." });
+      return json(401, { error: "Invalid or expired login." });
     }
 
     const db = createClient(url, secretKey, {
@@ -39,7 +39,7 @@ export default async function handler(request) {
 
     if (attendanceId !== null) {
       if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(attendanceId)) {
-        return json(400, { error: "Identificação de atendimento inválida." });
+        return json(400, { error: "Invalid session ID." });
       }
       const { data: attendance, error: attendanceError } = await db
         .from("atendimentos")
@@ -48,7 +48,7 @@ export default async function handler(request) {
         .eq("aluno_id", userId)
         .maybeSingle();
       if (attendanceError) throw attendanceError;
-      if (!attendance) return json(404, { error: "Atendimento não encontrado." });
+      if (!attendance) return json(404, { error: "Session not found." });
 
       const [messagesResult, patientResult] = await Promise.all([
         db.from("mensagens")
@@ -108,6 +108,6 @@ export default async function handler(request) {
     });
   } catch (error) {
     console.error("Erro ao consultar histórico:", error);
-    return json(500, { error: "Não foi possível consultar o histórico." });
+    return json(500, { error: "Could not retrieve session history." });
   }
 }
