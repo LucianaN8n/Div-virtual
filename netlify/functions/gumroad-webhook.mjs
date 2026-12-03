@@ -34,7 +34,10 @@ export default async function handler(request) {
     const { success, sale } = await response.json();
     if (!success || !sale || sale.id !== event.sale_id) return reply(503, "Sale verification failed");
     if (sale.product_id !== PRODUCT) return reply(200, "Sale ignored");
-    if (isTest || yes(sale.test)) return reply(200, "Signed test and API verified; no credits granted");
+    if (isTest || yes(sale.test)) {
+      console.info("Gumroad: signed test and sale API verified; no credits granted");
+      return reply(200, "Signed test and API verified; no credits granted");
+    }
     // No credits are granted until the atomic database migration is installed.
     const db = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
     const { error } = await db.rpc("processar_gumroad_venda", {
