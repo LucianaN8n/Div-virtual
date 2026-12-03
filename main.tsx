@@ -177,7 +177,7 @@ React.useEffect(()=>{
 },[tempoEsgotado,ended]);
 const cases = pacientesBanco.length ? pacientesBanco.map(p => ({
  id:p.id, name:p.nome_ficticio, age:p.idade, topic:p.area || 'Clinical case',
- background:`Fictional patient ${p.nome_ficticio}, ${p.idade} years old. Área temática: ${p.area}. Revele sua história gradualmente.`
+ background:`Fictional patient ${p.nome_ficticio}, ${p.idade} years old. Topic: ${p.area}. Reveal your story gradually.`
 })) : casosDemonstracao;
 React.useEffect(() => {
   buscarPacientes().then((pacientes) => {
@@ -186,7 +186,7 @@ React.useEffect(() => {
       const salvo=lerSessao(userId);
       const pacienteSalvo=salvo?pacientes.find(p=>p.id===salvo.chosenId):undefined;
       const p=pacienteSalvo||pacientes[0];
-      setChosen({id:p.id,name:p.nome_ficticio,age:p.idade,topic:p.area || 'Clinical case',background:`Fictional patient ${p.nome_ficticio}, ${p.idade} years old. Área temática: ${p.area}. Revele sua história gradualmente.`});
+      setChosen({id:p.id,name:p.nome_ficticio,age:p.idade,topic:p.area || 'Clinical case',background:`Fictional patient ${p.nome_ficticio}, ${p.idade} years old. Topic: ${p.area}. Reveal your story gradually.`});
       if(salvo&&pacienteSalvo){
         setStartedAt(salvo.startedAt);
         setEncerradoEm(typeof salvo.encerradoEm==='number'?salvo.encerradoEm:null);
@@ -209,72 +209,72 @@ React.useEffect(() => {
 type Historia = {motivo:string; contexto:string; vinculo:string; conflito:string; lembranca:string; receio:string; recurso:string; abertura:string};
 function historiaPaciente(nome:string, area:string):Historia {
  const n=nome.toLowerCase(); const a=(area||'').toLowerCase();
- if(a.includes('diversidade')) return {
-  motivo:'Tenho me sentido dividido entre ser eu mesmo e tentar corresponder ao que esperam de mim.',
-  contexto:'No trabalho e entre amigos consigo falar com mais liberdade, mas em casa meço cada palavra. Isso tem me deixado exausto.',
-  vinculo:'Minha família costuma dizer que me ama, mas algumas conversas fazem parecer que só sou aceito se não falar de partes importantes da minha vida.',
-  conflito:'Às vezes me pego antecipando uma rejeição que nem aconteceu. Acabo me afastando antes que alguém tenha a chance de me conhecer.',
-  lembranca:'Lembro de um almoço de família em que fizeram comentários sobre como uma pessoa deveria viver. Eu fiquei calado, mas aquilo ficou comigo.',
-  receio:'Tenho medo de decepcionar as pessoas que amo e, ao mesmo tempo, de passar a vida tentando não decepcioná-las.',
-  recurso:'Tenho uma amizade em que consigo falar sem me vigiar. Quando estou com essa pessoa, percebo como é diferente me sentir seguro.',
-  abertura:'Queria entender por que ainda sinto que preciso pedir permissão para ser quem sou.'};
- if(a.includes('mulher')) return {
-  motivo:'Parece que preciso dar conta de tudo e ainda demonstrar que está tudo bem.',
-  contexto:'Nos últimos meses venho acumulando responsabilidades. Mesmo quando descanso, fico pensando no que deixei de fazer.',
-  vinculo:'Minha mãe sempre foi muito exigente consigo mesma. Cresci vendo que pedir ajuda era quase um sinal de fracasso.',
-  conflito:'Eu digo sim para evitar conflitos, depois fico ressentida. É como se minhas necessidades viessem sempre por último.',
-  lembranca:'Quando era mais nova, ouvi muitas vezes que precisava ser forte e não incomodar ninguém com meus problemas.',
-  receio:'Tenho medo de colocar limites e ser vista como egoísta ou ingrata.',
-  recurso:'Uma amiga percebeu que eu estava esgotada e perguntou do que eu precisava. Foi difícil até responder.',
-  abertura:'Queria descobrir se posso cuidar de mim sem sentir culpa.'};
- if(a.includes('infan')||a.includes('crian')) return {
-  motivo:'Às vezes fico triste ou bravo e nem sei explicar direito por quê.',
-  contexto:'Na escola algumas coisas me deixam nervoso, especialmente quando sinto que estão rindo de mim.',
-  vinculo:'Gosto quando alguém da minha família brinca comigo sem ficar perguntando se fui bem nas tarefas.',
-  conflito:'Quando acho que fiz algo errado, prefiro ficar quieto porque tenho medo de levar bronca.',
-  lembranca:'Uma vez eu queria contar uma coisa da escola, mas todo mundo estava ocupado. Depois desisti.',
-  receio:'Tenho medo de falar e alguém ficar bravo comigo.',
-  recurso:'Desenhar me ajuda quando não sei encontrar as palavras.',
-  abertura:'Talvez eu consiga explicar melhor se a gente conversar devagar.'};
- if(a.includes('organizacional')||a.includes('trabalho')) return {
-  motivo:'Estou levando as preocupações do trabalho para casa e parece que nunca desligo.',
-  contexto:'Recebo mensagens fora do expediente e sinto que preciso responder imediatamente, mesmo quando estou com a família.',
-  vinculo:'Meu pai valorizava muito quem trabalhava sem reclamar. Acho que aprendi cedo a associar descanso com preguiça.',
-  conflito:'Quero reconhecimento, mas tenho medo de dizer que cheguei ao meu limite. Acabo assumindo mais tarefas do que consigo.',
-  lembranca:'Em uma reunião, fiquei calado quando atribuíram a mim uma tarefa que não era minha. Passei a noite pensando nisso.',
-  receio:'Tenho receio de ser substituído se eu mostrar cansaço ou discordar.',
-  recurso:'Quando consigo conversar com um colega de confiança, percebo que não sou o único a sentir essa pressão.',
-  abertura:'Queria entender por que minha autoestima parece depender tanto de ser útil.'};
- if(a.includes('luto')) return {
-  motivo:'Depois de uma perda importante, tenho dificuldade de seguir com a rotina como antes.',
-  contexto:'Alguns dias consigo trabalhar normalmente; em outros, uma música ou um objeto traz tudo de volta.',
-  vinculo:'Nossa relação tinha carinho, mas também assuntos que ficaram sem conversa. Isso pesa quando lembro.',
-  conflito:'Sinto saudade e culpa ao mesmo tempo. Quando tenho um dia bom, penso que deveria estar mais triste.',
-  lembranca:'Lembro de uma conversa simples que tivemos e que hoje parece ter um significado enorme.',
-  receio:'Tenho medo de esquecer detalhes da pessoa e de parecer que estou deixando a história para trás.',
-  recurso:'Às vezes olhar fotografias com alguém próximo ajuda, embora em outros dias eu prefira não olhar.',
-  abertura:'Gostaria de conseguir lembrar com carinho sem sentir que estou traindo a saudade.'};
- if(a.includes('víncul')||a.includes('vincul')||a.includes('relacion')) return {
-  motivo:'Tenho dificuldade de dizer o que preciso nas minhas relações.',
-  contexto:'Quando alguém demora a responder uma mensagem, começo a imaginar que fiz alguma coisa errada.',
-  vinculo:'Em casa, quando havia desentendimento, as pessoas paravam de conversar por dias. Acho que aprendi a temer o silêncio.',
-  conflito:'Para não perder as pessoas, cedo demais. Depois fico magoado por não ter conseguido me posicionar.',
-  lembranca:'Uma vez concordei com algo que não queria só para evitar uma discussão. Ainda penso naquele momento.',
-  receio:'Tenho medo de que, se eu disser não, deixem de gostar de mim.',
-  recurso:'Há uma pessoa com quem consigo discordar sem que a relação acabe. Isso me surpreende.',
-  abertura:'Queria conseguir me relacionar sem ficar o tempo todo tentando adivinhar o que o outro quer.'};
+ if((a.includes('diversidade')||a.includes('diversity')||a.includes('identity')||a.includes('sexuality'))) return {
+  motivo:"I feel torn between being myself and meeting other people's expectations.",
+  contexto:"At work and with friends I can speak freely, but at home I weigh every word. It is exhausting.",
+  vinculo:"My family says they love me, but sometimes it feels as though I am accepted only if I hide important parts of my life.",
+  conflito:"Sometimes I anticipate rejection before it happens and withdraw before anyone can get to know me.",
+  lembranca:"I remember a family lunch where people commented on how someone should live. I stayed quiet, but it stayed with me.",
+  receio:"I fear disappointing the people I love and spending my life trying not to disappoint them.",
+  recurso:"I have a friend I can speak openly with. It reminds me what feeling safe is like.",
+  abertura:"I want to understand why I still feel I need permission to be myself."};
+ if((a.includes('mulher')||a.includes('women'))) return {
+  motivo:"I feel I have to manage everything and pretend everything is fine.",
+  contexto:"Responsibilities have piled up over recent months. Even when resting, I think about unfinished tasks.",
+  vinculo:"My mother was very demanding of herself. Growing up, asking for help seemed like failure.",
+  conflito:"I say yes to avoid conflict and then feel resentful. My needs always seem to come last.",
+  lembranca:"When I was younger, I was often told to be strong and not bother anyone with my problems.",
+  receio:"I fear setting boundaries and being seen as selfish or ungrateful.",
+  recurso:"A friend noticed I was exhausted and asked what I needed. Even answering was difficult.",
+  abertura:"I want to discover whether I can care for myself without guilt."};
+ if(a.includes('infan')||a.includes('crian')||a.includes('child')) return {
+  motivo:"Sometimes I feel sad or angry and cannot explain why.",
+  contexto:"Things at school make me nervous, especially when I think others are laughing at me.",
+  vinculo:"I like it when someone in my family plays with me without asking how well I did on my homework.",
+  conflito:"When I think I did something wrong, I stay quiet because I fear being told off.",
+  lembranca:"Once I wanted to talk about school, but everyone was busy, so I gave up.",
+  receio:"I am afraid someone will get angry if I speak.",
+  recurso:"Drawing helps when I cannot find the words.",
+  abertura:"Maybe I can explain better if we talk slowly."};
+ if(a.includes('organizacional')||a.includes('trabalho')||a.includes('work')||a.includes('organizational')) return {
+  motivo:"I bring my work worries home and never seem to switch off.",
+  contexto:"I get messages outside work hours and feel I must answer immediately, even with my family.",
+  vinculo:"My father valued people who worked without complaining. I learned early to associate rest with laziness.",
+  conflito:"I want recognition but fear admitting I have reached my limit. I take on too much.",
+  lembranca:"In a meeting I stayed silent when assigned a task that was not mine. I thought about it all night.",
+  receio:"I fear being replaced if I show exhaustion or disagree.",
+  recurso:"Talking with a trusted colleague helps me realize I am not alone in feeling this pressure.",
+  abertura:"I want to understand why my self-worth depends so much on being useful."};
+ if((a.includes('luto')||a.includes('grief')||a.includes('bereavement'))) return {
+  motivo:"After an important loss, I struggle to return to my usual routine.",
+  contexto:"Some days I work normally; on others a song or object brings everything back.",
+  vinculo:"There was affection in our relationship, but also things left unsaid. Remembering that weighs on me.",
+  conflito:"I feel longing and guilt together. When I have a good day, I think I should be sadder.",
+  lembranca:"I remember a simple conversation that now feels enormously meaningful.",
+  receio:"I fear forgetting details about the person and appearing to leave our history behind.",
+  recurso:"Sometimes looking at photographs with someone close helps, though other days I avoid them.",
+  abertura:"I want to remember with affection without feeling I am betraying my grief."};
+ if(a.includes('víncul')||a.includes('vincul')||a.includes('relacion')||a.includes('relationship')||a.includes('attachment')) return {
+  motivo:"I struggle to express what I need in relationships.",
+  contexto:"When someone takes time to answer a message, I start imagining I did something wrong.",
+  vinculo:"At home, disagreements meant people stopped speaking for days. I learned to fear silence.",
+  conflito:"I give in too much to avoid losing people, then feel hurt because I could not stand up for myself.",
+  lembranca:"Once I agreed to something I did not want just to avoid an argument. I still think about it.",
+  receio:"I fear people will stop liking me if I say no.",
+  recurso:"There is someone I can disagree with without ending the relationship. That surprises me.",
+  abertura:"I want relationships without constantly guessing what others want."};
  const variacao=n.length%3;
  return {
-  motivo:['Tenho me cobrado muito e ultimamente parece que nunca faço o suficiente.','Ando preocupado com coisas pequenas, mas não consigo simplesmente parar de pensar nelas.','Tenho sentido uma tristeza difícil de explicar, mesmo quando aparentemente está tudo bem.'][variacao],
-  contexto:'Tenho dormido pior e me pego revendo conversas antigas, imaginando o que deveria ter dito.',
-  vinculo:'Na minha família havia muita preocupação com o que os outros pensavam. Errar parecia algo muito grave.',
-  conflito:'Uma parte de mim quer mudar, mas outra acha que vou decepcionar alguém se fizer escolhas diferentes.',
-  lembranca:'Lembro de uma ocasião em que tentei explicar como estava me sentindo e ouvi que estava exagerando.',
-  receio:'Tenho medo de não corresponder às expectativas e de descobrir que nem sei quais são as minhas.',
-  recurso:'Quando consigo escrever o que sinto, algumas coisas ficam um pouco mais claras.',
-  abertura:'Queria compreender por que sou tão duro comigo mesmo.'};
+  motivo:['I have been very hard on myself and lately nothing feels good enough.','I worry about small things and cannot stop thinking about them.','I feel a sadness that is hard to explain, even when everything seems fine.'][variacao],
+  contexto:'I sleep poorly and replay old conversations, imagining what I should have said.',
+  vinculo:'My family worried about what others thought. Making mistakes seemed very serious.',
+  conflito:'Part of me wants change, but another part fears disappointing someone if I make different choices.',
+  lembranca:'I remember trying to explain my feelings and being told I was exaggerating.',
+  receio:'I fear failing to meet expectations and discovering I do not know my own.',
+  recurso:'Writing about my feelings helps clarify things.',
+  abertura:'I want to understand why I am so hard on myself.'};
 }
-function aberturaPaciente(nome:string,area:string){const h=historiaPaciente(nome,area);return `Olá, meu nome é ${nome}. ${h.motivo} Não sei muito bem por onde começar, mas achei importante vir conversar.`}
+function aberturaPaciente(nome:string,area:string){const h=historiaPaciente(nome,area);return `Hello, my name is ${nome}. ${h.motivo} I am not quite sure where to start, but I felt it was important to come and talk.`}
 async function start() {
   if (iniciando) return;
   if (session && !ended && !tempoEsgotado) {
