@@ -14,37 +14,37 @@ function responder(status, dados) {
 
 export default async function handler(request) {
   if (request.method !== "POST") {
-    return responder(405, { error: "Método não permitido." });
+    return responder(405, { error: "Method not allowed." });
   }
 
   try {
     const chave = process.env.GEMINI_API_KEY;
 
     if (!chave) {
-      return responder(500, { error: "Chave Gemini não configurada." });
+      return responder(500, { error: "Gemini API key is not configured." });
     }
 
     const autorizacao = request.headers.get("authorization") || "";
     if (!autorizacao.startsWith("Bearer ")) {
-      return responder(401, { error: "Entre na sua conta para conversar com o paciente." });
+      return responder(401, { error: "Sign in to speak with the patient." });
     }
     const token = autorizacao.slice(7).trim();
     const url = process.env.VITE_SUPABASE_URL;
     const publica = process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
     const secreta = process.env.SUPABASE_SECRET_KEY;
     if (!url || !publica || !secreta) {
-      return responder(500, { error: "Configuração de autenticação incompleta." });
+      return responder(500, { error: "Authentication configuration is incomplete." });
     }
     const auth = createClient(url, publica, { auth: { persistSession: false, autoRefreshToken: false } });
     const { data: autenticacao, error: erroAuth } = await auth.auth.getUser(token);
     if (erroAuth || !autenticacao?.user?.id) {
-      return responder(401, { error: "Login inválido ou expirado." });
+      return responder(401, { error: "Invalid or expired login." });
     }
     const corpo = await request.json().catch(() => ({}));
     const { mensagens, atendimento_id } = corpo;
     if (typeof atendimento_id !== "string" ||
         !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(atendimento_id)) {
-      return responder(403, { error: "Atendimento não autorizado." });
+      return responder(403, { error: "Unauthorized session." });
     }
     const banco = createClient(url, secreta, { auth: { persistSession: false, autoRefreshToken: false } });
     const { data: atendimento, error: erroAtendimento } = await banco
@@ -55,12 +55,12 @@ export default async function handler(request) {
       .maybeSingle();
     if (erroAtendimento) {
       console.error("Erro ao verificar atendimento:", erroAtendimento.message);
-      return responder(500, { error: "Não foi possível verificar o atendimento." });
+      return responder(500, { error: "Could not verify the session." });
     }
     if (!atendimento || atendimento.status !== "iniciado" ||
         !Number.isFinite(Date.parse(atendimento.iniciado_em)) ||
         Date.now() >= Date.parse(atendimento.iniciado_em) + 30 * 60 * 1000) {
-      return responder(403, { error: "Sessão inexistente, encerrada ou com tempo esgotado." });
+      return responder(403, { error: "Session not found, ended or timed out." });
     }
     const { data: perfil, error: erroPaciente } = await banco
       .from("pacientes")
@@ -68,7 +68,7 @@ export default async function handler(request) {
       .eq("id", atendimento.paciente_id)
       .maybeSingle();
     if (erroPaciente || !perfil) {
-      return responder(500, { error: "Não foi possível carregar o paciente." });
+      return responder(500, { error: "Could not load the patient." });
     }
     const paciente = {
       nome: perfil.nome_ficticio,
@@ -78,7 +78,7 @@ export default async function handler(request) {
     };
 
     if (!paciente || typeof paciente !== "object" || !Array.isArray(mensagens)) {
-      return responder(400, { error: "Dados inválidos." });
+      return responder(400, { error: "Invalid data." });
     }
 
     const historico = mensagens
@@ -90,7 +90,7 @@ export default async function handler(request) {
       }));
 
     if (!historico.length || historico.at(-1).role !== "user") {
-      return responder(400, { error: "Envie uma intervenção do aluno." });
+      return responder(400, { error: "Enter a trainee intervention." });
     }
 
     const instrucao = `
@@ -102,7 +102,7 @@ Caso: ${String(paciente.titulo || paciente.tema || "").slice(0, 300)}
 História: ${String(paciente.historia || paciente.descricao || "").slice(0, 3000)}
 
 REGRAS:
-- Responda em português brasileiro, como o paciente.
+- Respond exclusively in natural English, in character as the patient.
 - Mantenha personalidade e história consistentes.
 - Considere o histórico da conversa.
 - Não repita frases nem respostas anteriores.
@@ -140,7 +140,7 @@ REGRAS:
     if (!resposta.ok) {
       console.error("Erro Gemini:", resposta.status, JSON.stringify(dados).slice(0, 500));
       return responder(502, {
-        error: "Não foi possível gerar a resposta do paciente.",
+        error: "Could not generate the patient response.",
       });
     }
 
@@ -150,7 +150,7 @@ REGRAS:
       .trim();
 
     if (!texto) {
-      return responder(502, { error: "A IA não retornou uma resposta." });
+      return responder(502, { error: "AI returned no response." });
     }
 
     // Persistir o par de mensagens vinculado ao atendimento autenticado.
@@ -158,7 +158,7 @@ REGRAS:
     const ultimaIntervencao = mensagens.at(-1)?.texto;
     if (typeof ultimaIntervencao !== "string" || !ultimaIntervencao.trim() ||
         ultimaIntervencao.length > 2000) {
-      return responder(400, { error: "Intervenção inválida para registro." });
+      return responder(400, { error: "Invalid intervention." });
     }
 
     const { error: erroRegistro } = await banco.from("mensagens").insert([
@@ -176,6 +176,6 @@ REGRAS:
     return responder(200, { resposta: texto });
   } catch (erro) {
     console.error("Erro na função:", erro);
-    return responder(500, { error: "Erro ao processar o atendimento." });
+    return responder(500, { error: "Could not process the session." });
   }
 }
